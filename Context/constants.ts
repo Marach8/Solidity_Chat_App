@@ -1,5 +1,8 @@
-export const CHATAPP_CONTRACT_ADDRESS = "";
+import { sepolia } from "viem/chains";
+import ChatAppArtifact from "../artifacts/contracts/Chatapp.sol/ChatApp.json";
 
-export const CHATAPP_CONTRACT_ABI = [];
+export const CHAIN = sepolia;
 
-export const CHAIN_ID = 11155111;
+export const chatAppContractAddrs = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+
+export const chatAppContractABI = ChatAppArtifact.abi;

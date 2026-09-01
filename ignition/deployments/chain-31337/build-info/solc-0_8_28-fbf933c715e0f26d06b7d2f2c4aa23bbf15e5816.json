@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-fbf933c715e0f26d06b7d2f2c4aa23bbf15e5816",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.9.1"
+  },
+  "userSourceNameMap": {
+    "contracts/Chatapp.sol": "project/contracts/Chatapp.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/Chatapp.sol": {
+        "content": "// SPDX-License-Identifier: UNLICENSED\r\npragma solidity ^0.8.28;\r\n\r\ncontract ChatApp{\r\n    struct User{\r\n        string userName;\r\n        address[] friendsAddresses;\r\n        bool doesExist;\r\n    }\r\n\r\n    struct Message{\r\n        address sender;\r\n        uint256 timestamp;\r\n        string sentMessage;\r\n    }\r\n\r\n    struct Friend{\r\n        address friendAddress;\r\n        string username;\r\n    }\r\n\r\n    mapping(address => User) allUsers;\r\n    mapping(bytes32 => Message[]) allMessages;\r\n    mapping(address => mapping(address => bool)) friendships;\r\n\r\n    address[] allUserAddresses;\r\n\r\n    function userExists(address pubKey) public view returns(bool){\r\n        return allUsers[pubKey].doesExist;\r\n    }\r\n\r\n    function createAccount(string calldata userName) external{\r\n        require(userExists(msg.sender) == false, \"User already exists with this information\");\r\n        require(bytes(userName).length > 0, \"Name cannot be empty\");\r\n\r\n        allUsers[msg.sender] = User({\r\n            userName: userName,\r\n            friendsAddresses: new address[](0),\r\n            doesExist: true\r\n        });\r\n\r\n        allUserAddresses.push(msg.sender);\r\n    }\r\n\r\n    function getAllUsers() external view returns (address[] memory) {\r\n        return allUserAddresses;\r\n    }\r\n\r\n    function getUserName(address pubKey) external view returns (string memory){\r\n        require(userExists(pubKey), \"User with this name was not found\");\r\n        return allUsers[pubKey].userName;\r\n    }\r\n\r\n    function addNewFriend(address newFriendAdress) external{\r\n        require(userExists(msg.sender), \"You must be registered first to be able to add a friend\");\r\n        require(userExists(newFriendAdress), \"The person you want to add as a friend is not registered!\");\r\n        require(msg.sender != newFriendAdress, \"You cannot add yourself as your friend\");\r\n        require(!friendships[msg.sender][newFriendAdress], \"This user is already in your friends list\");\r\n\r\n        allUsers[msg.sender].friendsAddresses.push(newFriendAdress);\r\n        allUsers[newFriendAdress].friendsAddresses.push(msg.sender);\r\n\r\n        friendships[msg.sender][newFriendAdress] = true;\r\n        friendships[newFriendAdress][msg.sender] = true;\r\n    }\r\n\r\n    function getMyFriends() external view returns(Friend[] memory){\r\n        User storage user = allUsers[msg.sender];\r\n        address[] storage friendAddresses = user.friendsAddresses;\r\n\r\n        Friend[] memory friends = new Friend[](friendAddresses.length);\r\n        for(uint256 i = 0; i < friendAddresses.length; i++){\r\n            address friendAddress = friendAddresses[i];\r\n            friends[i] = Friend({\r\n                friendAddress: friendAddress,\r\n                username: allUsers[friendAddress].userName\r\n            });\r\n        }\r\n        return friends;\r\n    }\r\n\r\n    function _getChatID(address person1, address person2) internal pure returns (bytes32){\r\n        if(person1 < person2){\r\n            return keccak256(abi.encodePacked(person1, person2));\r\n        }\r\n        else{\r\n            return keccak256(abi.encodePacked(person2, person1));\r\n        }\r\n    }\r\n\r\n    function sendMessage(address receiverAddress, string calldata message) external{\r\n        require(bytes(message).length > 0, \"Message cannot be empty\");\r\n        require(userExists(msg.sender), \"You must be Autheticated to perform this action\");\r\n        require(userExists(receiverAddress), \"Message receiver is not authenticated\");\r\n        require(friendships[msg.sender][receiverAddress], \"You are not friends with this person\");\r\n\r\n        bytes32 chatID = _getChatID(msg.sender, receiverAddress);\r\n        Message memory newMsg = Message({\r\n            sender: msg.sender,\r\n            timestamp: block.timestamp,\r\n            sentMessage: message\r\n        });\r\n\r\n        allMessages[chatID].push(newMsg);\r\n    }\r\n\r\n    function readMessages(address friendAddress) external view returns(Message[] memory){\r\n        bytes32 chatID = _getChatID(msg.sender, friendAddress);\r\n        return allMessages[chatID];\r\n    }\r\n}\r\n"
+      }
+    }
+  }
+}

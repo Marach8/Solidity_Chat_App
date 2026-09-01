@@ -1,17 +1,3 @@
-export const connectWallet = async () => {
-  return "";
-};
-
-export const createUserAccount = async () => {};
-
-export const addFriend = async () => {};
-
-export const sendMessage = async () => {};
-
-export const getMyFriends = async () => {
-  return [];
-};
-
-export const getChatMessages = async () => {
-  return [];
-};
+import { createPublicClient, createWalletClient, custom, getContract } from "viem";
+import {fireChain} from "viem/chains";
+import { chatAppContractAddrs, chatAppContractABI } from "@/Context/constants";
