@@ -10,7 +10,7 @@ const localChain = {
 } as const;
 
 //Private methods.
-const getEthereum = () => {
+const getEthereum = (): any => {
   if (!window.ethereum) {
     throw new Error("Please install MetaMask");
   }
@@ -18,7 +18,10 @@ const getEthereum = () => {
   return window.ethereum;
 };
 
-const getClients = (address: `0x${string}`) => {
+const getClients = (address: `0x${string}`): {
+  walletClient: ReturnType<typeof createWalletClient>;
+  publicClient: ReturnType<typeof createPublicClient>;
+} => {
   const ethereum = getEthereum();
 
   const walletClient = createWalletClient({
@@ -41,7 +44,7 @@ const getClients = (address: `0x${string}`) => {
 const fetchContract = (
   publicClient: ReturnType<typeof createPublicClient>,
   walletClient: ReturnType<typeof createWalletClient>,
-) => {
+): ReturnType<typeof getContract> => {
   return getContract({
     address: chatAppContractAddrs as `0x${string}`,
     abi: chatAppContractABI,
@@ -52,23 +55,11 @@ const fetchContract = (
   });
 };
 
-
-//Public methods.
-export const checkIfWalletIsConnected = async () => {
-  try {
-    const ethereum = getEthereum();
-
-    const accounts = (await ethereum.request({
-      method: "eth_accounts",
-    })) as string[];
-
-    return accounts[0];
-  } catch (error) {
-    console.log(error);
-  }
-};
-
-export const connectWallet = async () => {
+const connectWallet = async (): Promise<{
+  address: `0x${string}`;
+  walletClient: ReturnType<typeof createWalletClient>;
+  publicClient: ReturnType<typeof createPublicClient>;
+} | undefined> => {
   try {
     const ethereum = getEthereum();
 
@@ -90,7 +81,27 @@ export const connectWallet = async () => {
 };
 
 
-export const connectWithContract = async () => {
+//Public methods.
+export const checkIfWalletIsConnected = async (): 
+  Promise<`0x${string}` | undefined> => {
+  try {
+    const ethereum = getEthereum();
+
+    const accounts = (await ethereum.request({
+      method: "eth_accounts",
+    })) as string[];
+
+    return accounts[0] as `0x${string}`;
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+
+export const connectWithContract = async (): Promise<{
+  address: `0x${string}`;
+  contract: ReturnType<typeof getContract>;
+} | undefined> => {
   try {
     const wallet = await connectWallet();
 
@@ -111,7 +122,7 @@ export const connectWithContract = async () => {
 };
 
 
-export const getDateTime = (dateTimeString: string) => {
+export const getDateTime = (dateTimeString: string): string => {
   const newDateTime = new Date(Number(dateTimeString) * 1000);
 
   const realTime =
